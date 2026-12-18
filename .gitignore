@@ -1,0 +1,18 @@
+# .NET
+bin/
+obj/
+*.dll
+*.exe
+
+# Node / React
+node_modules/
+dist/
+build/
+
+# Gizli bilgiler
+.env
+appsettings.Development.json
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
