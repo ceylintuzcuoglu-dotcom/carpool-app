@@ -1,5 +1,5 @@
-import { useStage } from 'react';
-import { ServerRouter, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -38,7 +38,7 @@ export default function AuthPage() {
             navigate('/trips');
         }
         catch (err) {
-            ServerRouter(
+            setError(
                 err.response?.data?.message || 'işlem başarısız. Bilgilerinizi kontrol edin.'
             );
         } 
@@ -93,7 +93,7 @@ export default function AuthPage() {
                                 placeholder="ornek@mail.com"
                             />
 
-                             <label htmlFor="password">Ad Soyad</label>
+                             <label htmlFor="password">Şifre</label>
                             <input
                                 id="password"
                                 name="password"
@@ -112,7 +112,7 @@ export default function AuthPage() {
                         </form>
 
                         <p className="toggle-text">
-                            {isLogin ? 'Hesabınız yok mu?' : 'Zaten hesabınız var mı?'}{''}
+                            {isLogin ? 'Hesabınız yok mu?' : 'Zaten hesabınız var mı?'}{' '}
                             <button
                                 type="button"
                                 className="link-button"
