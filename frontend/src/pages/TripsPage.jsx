@@ -58,7 +58,7 @@ export default function TripsPage() {
                         {user?.fullName} ({user?.role})
                     </span>
                     {(user?.role === 'Driver' || user?.role === 'Admin') && (
-                        <Link to="/trips/new" classname="btn-primary">
+                        <Link to="/trips/new" className="btn-primary">
                             + Yeni Yolculuk
                         </Link>
                     )}
@@ -115,7 +115,7 @@ export default function TripsPage() {
                                 <strong>Boş Koltuk:</strong> {trip.availableSeats} |{' '}
                                 <strong>Ücret:</strong> {trip.pricePerSeat} ₺
                             </p>
-                            <Link to={'/trips/${trip.id}'} className="btn-link">
+                            <Link to={`/trips/${trip.id}`} className="btn-link">
                                 Detayları Gör →
                             </Link>
                         </article>
