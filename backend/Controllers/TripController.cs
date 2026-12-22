@@ -1,15 +1,15 @@
 using System.Security.Claims;
 using backend.Data;
 using backend.DTOs;
-using backend..Models;
+using backend.Models;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore..Mvc;
-using Microsoft.AspNetCore.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace backend.Controllers;
 
 [ApiController]
-[Route("api/[controlller]")]
+[Route("api/[controller]")]
 public class TripsController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -19,26 +19,26 @@ public class TripsController : ControllerBase
         _context = context;
     }
 
-    //GET: api/trips?origin=Istanbul&destination=Ankara&page=1&pageSize=10
+    // GET: api/trips?origin=Istanbul&destination=Ankara&page=1&pageSize=10
     [HttpGet]
-    public async Task<ActionResult<IEnumberable<TripResponseDto>>> GetTrips(
+    public async Task<ActionResult<IEnumerable<TripResponseDto>>> GetTrips(
         [FromQuery] string? origin,
         [FromQuery] string? destination,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10)
     {
         var query = _context.Trips
-            .Include(t = t.Driver)
+            .Include(t => t.Driver)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(origin))
-            query = query.Where(t = t.Origin.ToLower().Contains(origin.ToLower()));
+            query = query.Where(t => t.Origin.ToLower().Contains(origin.ToLower()));
 
-       if (!string.IsNullOrWhiteSpace(destination))
-            query = query.Where(t = t.Destination.ToLower().Contains(destination.ToLower()));
+        if (!string.IsNullOrWhiteSpace(destination))
+            query = query.Where(t => t.Destination.ToLower().Contains(destination.ToLower()));
 
         var trips = await query
-            .OrderBy(t = t.DepartureTime)
+            .OrderBy(t => t.DepartureTime)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(t => new TripResponseDto
@@ -48,7 +48,7 @@ public class TripsController : ControllerBase
                 Destination = t.Destination,
                 DepartureTime = t.DepartureTime,
                 AvailableSeats = t.AvailableSeats,
-                PricePerSeats = t.PricePerSeats,
+                PricePerSeat = t.PricePerSeat,
                 Description = t.Description,
                 DriverId = t.DriverId,
                 DriverName = t.Driver != null ? t.Driver.FullName : "",
@@ -59,29 +59,29 @@ public class TripsController : ControllerBase
         return Ok(trips);
     }
 
-    //GET: api/trips/5
-    [HttpGet({id})]
+    // GET: api/trips/5
+    [HttpGet("{id}")]
     public async Task<ActionResult<TripResponseDto>> GetTrip(int id)
     {
         var trip = await _context.Trips
             .Include(t => t.Driver)
             .FirstOrDefaultAsync(t => t.Id == id);
 
-        if ( trip == null)
-            return NotFound(new { message = "Yolculuk bulunamadı."});
+        if (trip == null)
+            return NotFound(new { message = "Yolculuk bulunamadı." });
 
         return Ok(new TripResponseDto
         {
-                Id = trip.Id,
-                Origin = trip.Origin,
-                Destination = trip.Destination,
-                DepartureTime = trip.DepartureTime,
-                AvailableSeats = trip.AvailableSeats,
-                PricePerSeats = trip.PricePerSeats,
-                Description = trip.Description,
-                DriverId = trip.DriverId,
-                DriverName = trip.Driver != null ? trip.Driver.FullName : "",
-                CreatedAt = trip.CreatedAt
+            Id = trip.Id,
+            Origin = trip.Origin,
+            Destination = trip.Destination,
+            DepartureTime = trip.DepartureTime,
+            AvailableSeats = trip.AvailableSeats,
+            PricePerSeat = trip.PricePerSeat,
+            Description = trip.Description,
+            DriverId = trip.DriverId,
+            DriverName = trip.Driver != null ? trip.Driver.FullName : "",
+            CreatedAt = trip.CreatedAt
         });
     }
 
@@ -92,13 +92,13 @@ public class TripsController : ControllerBase
     {
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        var trip = new TripId
+        var trip = new Trip
         {
             Origin = dto.Origin,
             Destination = dto.Destination,
             DepartureTime = DateTime.SpecifyKind(dto.DepartureTime, DateTimeKind.Utc),
             AvailableSeats = dto.AvailableSeats,
-            PricePerSeats = dto.PricePerSeats,
+            PricePerSeat = dto.PricePerSeat,
             Description = dto.Description,
             DriverId = userId
         };
@@ -110,30 +110,29 @@ public class TripsController : ControllerBase
 
         var response = new TripResponseDto
         {
-             Id = trip.Id,
-             Origin = trip.Origin,
-             Destination = trip.Destination,
-             DepartureTime = trip.DepartureTime,
-             AvailableSeats = trip.AvailableSeats,
-             PricePerSeats = trip.PricePerSeats,
-             Description = trip.Description,
-             DriverId = trip.DriverId,
-             DriverName = driver?.FullName ?? "",
-             CreatedAt = trip.CreatedAt
+            Id = trip.Id,
+            Origin = trip.Origin,
+            Destination = trip.Destination,
+            DepartureTime = trip.DepartureTime,
+            AvailableSeats = trip.AvailableSeats,
+            PricePerSeat = trip.PricePerSeat,
+            Description = trip.Description,
+            DriverId = trip.DriverId,
+            DriverName = driver?.FullName ?? "",
+            CreatedAt = trip.CreatedAt
         };
 
-        return CreatedAtAction(nameof(GetTrip), new { id = tripId }, response);
-
+        return CreatedAtAction(nameof(GetTrip), new { id = trip.Id }, response);
     }
 
-    //PUT: api/trips/5
+    // PUT: api/trips/5
     [HttpPut("{id}")]
     [Authorize(Roles = "Driver,Admin")]
     public async Task<IActionResult> UpdateTrip(int id, UpdateTripDto dto)
     {
         var trip = await _context.Trips.FindAsync(id);
         if (trip == null)
-            return NotFound (new { message = "Yolculuk bulunamadı."});
+            return NotFound(new { message = "Yolculuk bulunamadı." });
 
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var isAdmin = User.IsInRole("Admin");
@@ -148,19 +147,19 @@ public class TripsController : ControllerBase
         if (dto.AvailableSeats.HasValue) trip.AvailableSeats = dto.AvailableSeats.Value;
         if (dto.PricePerSeat.HasValue) trip.PricePerSeat = dto.PricePerSeat.Value;
         if (dto.Description != null) trip.Description = dto.Description;
-       
+
         await _context.SaveChangesAsync();
         return NoContent();
     }
 
-    //DELETE: api/trips/5
-    [HttpPut("{id}")]
+    // DELETE: api/trips/5
+    [HttpDelete("{id}")]
     [Authorize(Roles = "Driver,Admin")]
     public async Task<IActionResult> DeleteTrip(int id)
     {
         var trip = await _context.Trips.FindAsync(id);
         if (trip == null)
-            return NotFound(new { message = "Yolculuk bulunamadı."});
+            return NotFound(new { message = "Yolculuk bulunamadı." });
 
         var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var isAdmin = User.IsInRole("Admin");
