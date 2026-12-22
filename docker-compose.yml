@@ -11,6 +11,40 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-carpooluser} -d ${POSTGRES_DB:-carpooldb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: carpool-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-carpooldb};Username=${POSTGRES_USER:-carpooluser};Password=${POSTGRES_PASSWORD:-GucluBirSifre123!}
+      Jwt__Key: ${JWT_KEY:-CokUzunVeGuvenliBirJwtAnahtariEnAz32KarakterOlmali!}
+      Jwt__Issuer: ${JWT_ISSUER:-CarpoolApi}
+      Jwt__Audience: ${JWT_AUDIENCE:-CarpoolClient}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: carpool-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
 
 volumes:
   postgres_data:
