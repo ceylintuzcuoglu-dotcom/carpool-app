@@ -4,6 +4,8 @@ using backend.DTOs;
 using backend.Models;
 using backend.Services;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 
 namespace backend.Controllers;
 
@@ -79,4 +81,34 @@ public class AuthController : ControllerBase
             Role = user.Role
         });
     }
+    [HttpPost("switch-role")]
+[Authorize]
+public async Task<ActionResult<AuthResponse>> SwitchRole()
+{
+    var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    var user = await _db.Users.FindAsync(userId);
+
+    if (user is null)
+        return NotFound(new { message = "Kullanıcı bulunamadı." });
+
+    // Admin ise rolünü değiştirme, Driver <-> Passenger arası geçiş yap
+    if (user.Role == "Passenger")
+        user.Role = "Driver";
+    else if (user.Role == "Driver")
+        user.Role = "Passenger";
+
+    await _db.SaveChangesAsync();
+
+    // Yeni rolü içeren güncel JWT token'ı üret
+    var newToken = _tokenService.CreateToken(user);
+
+    return Ok(new AuthResponse
+    {
+        Token = newToken,
+        UserId = user.Id,
+        FullName = user.FullName,
+        Email = user.Email,
+        Role = user.Role
+    });
+}
 }

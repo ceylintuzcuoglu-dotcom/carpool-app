@@ -4,7 +4,18 @@ import api from '../services/api';
 import { useAuth } from "../context/AuthContext";
 
 export default function TripsPage() {
-    const { user, logout } = useAuth();
+    const { user, login, logout } = useAuth();
+
+    const handleSwitchRole = async () => {
+        try {
+            const response = await api.post('/auth/switch-role');
+            login(response.data);
+            window.location.reload();
+        } catch (err) {
+            alert(err.response?.data?.message || 'Rol değiştirilirken hata oluştu.');
+        }
+    };
+
     const [trips, setTrips] = useState([]);
     const [origin, setOrigin] = useState('');
     const [destination, setDestination] = useState('');
@@ -17,19 +28,17 @@ export default function TripsPage() {
         setLoading(true);
         setError('');
         try {
-            const params = {page: currentPage, pageSize };
+            const params = { page: currentPage, pageSize };
             if (origin.trim()) params.origin = origin.trim();
             if (destination.trim()) params.destination = destination.trim();
 
             const response = await api.get('/trips', { params });
             setTrips(response.data);
+        } catch (err) {
+            setError('Yolculuklar yüklenirken bir hata oluştu.');
+        } finally {
+            setLoading(false);
         }
-            catch (err) {
-                setError('Yolculuklar yüklenirken bir hata oluştu.');
-        }
-            finally {
-                setLoading(false);
-            }
     };
 
     useEffect(() => {
@@ -63,6 +72,10 @@ export default function TripsPage() {
                         </Link>
                     )}
 
+                    <button onClick={handleSwitchRole} className="btn-secondary">
+                        {user?.role === 'Driver' ? 'Yolcu Moduna Geç' : 'Sürücü Moduna Geç'}
+                    </button>
+
                     <button onClick={logout} className="btn-secondary">
                         Çıkış Yap
                     </button>
@@ -87,7 +100,6 @@ export default function TripsPage() {
                     <button type="button" className="btn-secondary" onClick={handleClear}>
                         Temizle
                     </button>
-                    
                 </form>
             </section>
 
