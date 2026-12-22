@@ -7,20 +7,20 @@ public class RegisterRequest
     [Required, MaxLength(100)]
     public string FullName { get; set; } = string.Empty;
    
-    [Required, EmailAdress, MaxLength(150)]
+    [Required, EmailAddress, MaxLength(150)]
     public string Email { get; set; } = string.Empty;
 
     [Required, MinLength(6)]
     public string Pasword { get; set; } = string.Empty;
 
     //Driver veya Passenger (varsayışan Passenger)
-    [Requried]
+    [Required]
     public string Role { get; set; } = "Passenger"; 
 }
 
 public class LoginRequest
 {
-    [Required, EmailAdress]
+    [Required, EmailAddress]
     public string Email { get; set; } = string.Empty;
 
     [Required]
