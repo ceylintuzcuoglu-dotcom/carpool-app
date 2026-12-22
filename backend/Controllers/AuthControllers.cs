@@ -1,8 +1,8 @@
+using Microsoft.AspNetCore.Mvc;
 using backend.Data;
 using backend.DTOs;
 using backend.Models;
 using backend.Services;
-using Microsoft.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace backend.Controllers;
@@ -21,7 +21,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<ActionResult<AuthResponse>> Reister(RegisterRequest request)
+    public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
     {
         var email = request.Email.Trim().ToLowerInvariant();
 
@@ -31,7 +31,7 @@ public class AuthController : ControllerBase
         }
 
         //Sadece Driver veya Pssenger rolüne izin ver 
-        var role = request.Role == "Driver" ? "Driver" : "Pssenger";
+        var role = request.Role == "Driver" ? "Driver" : "Passenger";
 
         var user = new User
         {
@@ -50,7 +50,7 @@ public class AuthController : ControllerBase
         return Ok(new AuthResponse
         {
             Token = token,
-            UserId = userId,
+            UserId = user.Id,
             FullName = user.FullName,
             Email = user.Email,
             Role = user.Role
@@ -60,7 +60,7 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
     {
-        var email = request. Email.Trim().ToLowerInvariant();
+        var email = request.Email.Trim().ToLowerInvariant();
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
 
         if (user is null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))

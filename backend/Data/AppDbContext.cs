@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Data;
 
-public class AppDbContext : AppDbContext
+public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) {}
 
@@ -22,7 +22,7 @@ public class AppDbContext : AppDbContext
         modelBuilder.Entity<Trip>()
         .HasOne(t => t.Driver)
         .WithMany(u => u.DrivenTrips)
-        .HasForeignKey(t => t.DrivenId)
+        .HasForeignKey(t => t.DriverId)
         .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Reservation>()

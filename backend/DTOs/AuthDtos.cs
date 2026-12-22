@@ -11,7 +11,7 @@ public class RegisterRequest
     public string Email { get; set; } = string.Empty;
 
     [Required, MinLength(6)]
-    public string Pasword { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
 
     //Driver veya Passenger (varsayışan Passenger)
     [Required]
