@@ -67,7 +67,7 @@ if (app.Environment.IsDevelopment())
 
 // app.UseHttpsRedirection(); // Docker HTTP üzerinde çalıştığı için kapalı kalsın
 app.UseCors("AllowFrontend"); // UseAuthentication'dan ÖNCE olmalı!
-app.UseAuthentication(); // UseAuthorization'dan ONCE olmali!
+app.UseAuthentication(); // UseAuthorization'dan ÖNCE olmalı!
 app.UseAuthorization();
 app.MapControllers();
 

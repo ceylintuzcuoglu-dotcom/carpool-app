@@ -30,19 +30,17 @@ export default function AuthPage() {
         try {
             const endpoint = isLogin ? '/auth/login' : '/auth/register';
             const payload = isLogin
-            ? { email: formData.email, password: formData.password }
-            : formData;
+                ? { email: formData.email, password: formData.password }
+                : formData;
 
             const response = await api.post(endpoint, payload);
             login(response.data);
             navigate('/trips');
-        }
-        catch (err) {
+        } catch (err) {
             setError(
                 err.response?.data?.message || 'işlem başarısız. Bilgilerinizi kontrol edin.'
             );
-        } 
-        finally {
+        } finally {
             setLoading(false);
         }
     };
@@ -50,8 +48,16 @@ export default function AuthPage() {
     return (
         <main className="auth-container">
             <section className="auth-card">
-                <h1>{isLogin ? 'Giriş Yap' : 'Kayıt Ol'}</h1>
-                <p className="subtitle">Ortak Araç Kullanımı (Carpool) Platformu</p>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '12px' }}>
+                    <img src="/yoldash-logo.png" alt="yoldash" style={{ height: '64px', marginBottom: '6px' }} />
+                    <h1 style={{ margin: 0, fontSize: '2rem' }}>
+                        <strong style={{ fontWeight: 800, color: '#6b21a8' }}>yol</strong>
+                        <span style={{ fontWeight: 400, color: '#06b6d4' }}>dash</span>
+                    </h1>
+                    <p className="subtitle" style={{ marginTop: '4px' }}>
+                        {isLogin ? 'Hesabına giriş yap' : 'Yeni hesap oluştur'}
+                    </p>
+                </div>
 
                 {error && <div className="error-box">{error}</div>}
 
@@ -82,49 +88,48 @@ export default function AuthPage() {
                         </>
                     )}
 
-                     <label htmlFor="email">E-posta</label>
-                            <input
-                                id="email"
-                                name="email"
-                                type="email"
-                                required
-                                value={formData.email}
-                                onChange={handleChange}
-                                placeholder="ornek@mail.com"
-                            />
+                    <label htmlFor="email">E-posta</label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="ornek@mail.com"
+                    />
 
-                             <label htmlFor="password">Şifre</label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                required
-                                minLength={6}
-                                value={formData.password}
-                                onChange={handleChange}
-                                placeholder="En az 6 karakter"
-                            />
+                    <label htmlFor="password">Şifre</label>
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        required
+                        minLength={6}
+                        value={formData.password}
+                        onChange={handleChange}
+                        placeholder="En az 6 karakter"
+                    />
 
-                            <button type="submit" disabled={loading}>
-                                {loading ? 'İşleniyor...' : isLogin ? 'Giriş Yap' : 'Hesap Oluştur'}
-                            </button>
-                        
-                        </form>
+                    <button type="submit" disabled={loading}>
+                        {loading ? 'İşleniyor...' : isLogin ? 'Giriş Yap' : 'Hesap Oluştur'}
+                    </button>
+                </form>
 
-                        <p className="toggle-text">
-                            {isLogin ? 'Hesabınız yok mu?' : 'Zaten hesabınız var mı?'}{' '}
-                            <button
-                                type="button"
-                                className="link-button"
-                                onClick={() => {
-                                    setIsLogin(!isLogin);
-                                    setError('');
-                                }}
-                            >
-                                {isLogin ? 'Kayıt Ol' : 'Giriş Yap'}
-                            </button>
-                        </p>
-                    </section>
-                </main>
+                <p className="toggle-text">
+                    {isLogin ? 'Hesabınız yok mu?' : 'Zaten hesabınız var mı?'}{' '}
+                    <button
+                        type="button"
+                        className="link-button"
+                        onClick={() => {
+                            setIsLogin(!isLogin);
+                            setError('');
+                        }}
+                    >
+                        {isLogin ? 'Kayıt Ol' : 'Giriş Yap'}
+                    </button>
+                </p>
+            </section>
+        </main>
     );
 }

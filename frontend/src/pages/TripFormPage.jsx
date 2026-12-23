@@ -1,3 +1,4 @@
+import { TURKEY_LOCATIONS } from '../data/locations';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../services/api';
@@ -106,10 +107,12 @@ export default function TripFormPage() {
                         id="origin"
                         name="origin"
                         type="text"
+                        list="turkey-locations"
                         required
                         value={formData.origin}
                         onChange={handleChange}
                         placeholder="Örn: Çanakkale"
+                        autoComplete="off"
                     />
 
                     <label htmlFor="destination">Nereye</label>
@@ -117,11 +120,19 @@ export default function TripFormPage() {
                         id="destination"
                         name="destination"
                         type="text"
+                        list="turkey-locations"
                         required
                         value={formData.destination}
                         onChange={handleChange}
-                        placeholder="Örn: Çorlu"
+                        placeholder="Örn: Tekirdağ - Çorlu"
+                        autoComplete="off"
                     />
+
+                    <datalist id="turkey-locations">
+                        {TURKEY_LOCATIONS.map((loc) => (
+                            <option key={loc} value={loc} />
+                        ))}
+                    </datalist>
 
                     <label htmlFor="departureTime">Kalkış Tarih ve Saati</label>
                     <input
