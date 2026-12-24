@@ -107,6 +107,9 @@ export default function TripsPage() {
               + Yeni Yolculuk
             </Link>
           )}
+          <Link to="/reservations" className="yd-btn-new">
+            Rezervasyonlarım
+          </Link>
           <button onClick={logout} className="yd-btn-logout">
             Çıkış Yap
           </button>

@@ -4,6 +4,7 @@ import AuthPage from './pages/AuthPage';
 import TripsPage from './pages/TripsPage';
 import TripDetailPage from './pages/TripDetailPage';
 import TripFormPage from './pages/TripFormPage';
+import MyReservationsPage from './pages/MyReservationsPage';
 import './App.css';
 
 function ProtectedRoute({ children }) {
@@ -46,6 +47,14 @@ export default function App() {
                         element={
                             <ProtectedRoute>
                                 <TripDetailPage />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="/reservations"
+                        element={
+                            <ProtectedRoute>
+                                <MyReservationsPage />
                             </ProtectedRoute>
                         }
                     />
