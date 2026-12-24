@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import RouteMap from '../components/RouteMap';
+import IncomingReservations from '../components/IncomingReservations';
 import { TURKEY_LOCATIONS } from '../data/locations';
 
 export default function TripsPage() {
@@ -248,6 +249,10 @@ export default function TripsPage() {
           </footer>
         </div>
       </section>
+
+      {(user?.role === 'Driver' || user?.role === 'Admin') && (
+        <IncomingReservations onStatusChanged={() => fetchTrips(page)} />
+      )}
     </main>
   );
 }

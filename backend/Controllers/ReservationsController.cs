@@ -100,6 +100,43 @@ public class ReservationsController : ControllerBase
         return Ok(reservations);
     }
 
+    // GET: api/reservations/incoming
+    [HttpGet("incoming")]
+    [Authorize(Roles = "Driver,Admin")]
+    public async Task<ActionResult<IEnumerable<ReservationResponseDto>>> GetIncomingReservations()
+    {
+        var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var isAdmin = User.IsInRole("Admin");
+
+        var query = _context.Reservations
+            .Include(r => r.Trip)
+            .Include(r => r.Passenger)
+            .AsQueryable();
+
+        if (!isAdmin)
+            query = query.Where(r => r.Trip != null && r.Trip.DriverId == userId);
+
+        var reservations = await query
+            .OrderByDescending(r => r.CreatedAt)
+            .Select(r => new ReservationResponseDto
+            {
+                Id = r.Id,
+                TripId = r.TripId,
+                Origin = r.Trip != null ? r.Trip.Origin : "",
+                Destination = r.Trip != null ? r.Trip.Destination : "",
+                DepartureTime = r.Trip != null ? r.Trip.DepartureTime : DateTime.MinValue,
+                SeatsBooked = r.SeatsBooked,
+                TotalPrice = r.Trip != null ? r.SeatsBooked * r.Trip.PricePerSeat : 0,
+                Status = r.Status,
+                PassengerId = r.PassengerId,
+                PassengerName = r.Passenger != null ? r.Passenger.FullName : "",
+                CreatedAt = r.CreatedAt
+            })
+            .ToListAsync();
+
+        return Ok(reservations);
+    }
+
     // GET: api/reservations/trip/5
     [HttpGet("trip/{tripId}")]
     [Authorize(Roles = "Driver,Admin")]
