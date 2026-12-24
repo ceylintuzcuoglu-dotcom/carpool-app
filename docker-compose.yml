@@ -1,45 +1,63 @@
 services:
+  # Sifreleri ilk calistirmada uretir. .env varsa oradaki degerler kullanilir.
+  secrets:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      JWT_KEY: ${JWT_KEY:-}
+    volumes:
+      - secrets:/s
+    command:
+      - sh
+      - -c
+      - |
+        rnd() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
+        if [ -n "$$POSTGRES_PASSWORD" ]; then printf %s "$$POSTGRES_PASSWORD" > /s/db; elif [ ! -s /s/db ]; then rnd > /s/db; fi
+        if [ -n "$$JWT_KEY" ]; then printf %s "$$JWT_KEY" > /s/jwt; elif [ ! -s /s/jwt ]; then rnd > /s/jwt; fi
+
   db:
     image: postgres:16-alpine
-    container_name: carpool-db
     restart: unless-stopped
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-carpooldb}
-      POSTGRES_USER: ${POSTGRES_USER:-carpooluser}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env dosyasinda POSTGRES_PASSWORD eksik}
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: carpooldb
+      POSTGRES_USER: carpooluser
+      POSTGRES_PASSWORD_FILE: /s/db
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - secrets:/s:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-carpooluser} -d ${POSTGRES_DB:-carpooldb}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U carpooluser -d carpooldb"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: carpool-backend
+    build: ./backend
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-carpooldb};Username=${POSTGRES_USER:-carpooluser};Password=${POSTGRES_PASSWORD:?.env dosyasinda POSTGRES_PASSWORD eksik}
-      Jwt__Key: ${JWT_KEY:?.env dosyasinda JWT_KEY eksik}
-      Jwt__Issuer: ${JWT_ISSUER:-CarpoolApi}
-      Jwt__Audience: ${JWT_AUDIENCE:-CarpoolClient}
+      Jwt__Issuer: CarpoolApi
+      Jwt__Audience: CarpoolClient
+    volumes:
+      - secrets:/s:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        export Jwt__Key="$$(cat /s/jwt)"
+        export ConnectionStrings__DefaultConnection="Host=db;Port=5432;Database=carpooldb;Username=carpooluser;Password=$$(cat /s/db)"
+        exec dotnet backend.dll
     ports:
       - "8080:8080"
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: carpool-frontend
+    build: ./frontend
     restart: unless-stopped
     depends_on:
       - backend
@@ -48,3 +66,4 @@ services:
 
 volumes:
   postgres_data:
+  secrets:
