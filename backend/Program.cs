@@ -57,6 +57,18 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+
+    // Deneme icin ornek kullanicilar (yalnizca gelistirme ortaminda)
+    if (app.Environment.IsDevelopment() && !db.Users.Any(u => u.Email == "surucu@yoldash.com"))
+    {
+        var hash = BCrypt.Net.BCrypt.HashPassword("Ornek123!");
+        var driver = new backend.Models.User { FullName = "Örnek Sürücü", Email = "surucu@yoldash.com", PasswordHash = hash, Role = "Driver" };
+        db.Users.Add(driver);
+        if (!db.Users.Any(u => u.Email == "yolcu@yoldash.com"))
+            db.Users.Add(new backend.Models.User { FullName = "Örnek Yolcu", Email = "yolcu@yoldash.com", PasswordHash = hash, Role = "Passenger" });
+        db.Trips.Add(new backend.Models.Trip { Driver = driver, Origin = "Çorlu", Destination = "İstanbul", DepartureTime = DateTime.UtcNow.AddDays(30), AvailableSeats = 3, PricePerSeat = 200 });
+        db.SaveChanges();
+    }
 }
 
 if (app.Environment.IsDevelopment())
