@@ -40,6 +40,17 @@ public class ReservationsController : ControllerBase
         if (trip.AvailableSeats < dto.SeatsBooked)
             return BadRequest(new { message = $"Yeterli boş koltuk yok. Kalan koltuk: {trip.AvailableSeats}" });
 
+        // Koltukları tek adımda düş: yeterli koltuk yoksa hiçbir satır güncellenmez
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        var updated = await _context.Trips
+            .Where(t => t.Id == dto.TripId && t.AvailableSeats >= dto.SeatsBooked)
+            .ExecuteUpdateAsync(s => s.SetProperty(
+                t => t.AvailableSeats, t => t.AvailableSeats - dto.SeatsBooked));
+
+        if (updated == 0)
+            return BadRequest(new { message = "Yeterli boş koltuk kalmadı." });
+
         var reservation = new Reservation
         {
             TripId = dto.TripId,
@@ -48,10 +59,9 @@ public class ReservationsController : ControllerBase
             Status = "Pending"
         };
 
-        trip.AvailableSeats -= dto.SeatsBooked;
-
         _context.Reservations.Add(reservation);
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         var passenger = await _context.Users.FindAsync(userId);
 
