@@ -1,6 +1,12 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://turbo-space-engine-qvgw6v759xgqf4v59-8080.app.github.dev/api';
+const { protocol, hostname, origin } = window.location;
+
+const API_URL = import.meta.env.VITE_API_URL || (
+    hostname.endsWith('.app.github.dev')
+        ? origin.replace(/-\d+\.app/, '-8080.app') + '/api'
+        : `${protocol}//${hostname}:8080/api`
+);
 
 const api = axios.create({
     baseURL: API_URL,

@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-carpooldb}
       POSTGRES_USER: ${POSTGRES_USER:-carpooluser}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-GucluBirSifre123!}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env dosyasinda POSTGRES_PASSWORD eksik}
     ports:
       - "5432:5432"
     volumes:
@@ -28,8 +28,8 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-carpooldb};Username=${POSTGRES_USER:-carpooluser};Password=${POSTGRES_PASSWORD:-GucluBirSifre123!}
-      Jwt__Key: ${JWT_KEY:-CokUzunVeGuvenliBirJwtAnahtariEnAz32KarakterOlmali!}
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=${POSTGRES_DB:-carpooldb};Username=${POSTGRES_USER:-carpooluser};Password=${POSTGRES_PASSWORD:?.env dosyasinda POSTGRES_PASSWORD eksik}
+      Jwt__Key: ${JWT_KEY:?.env dosyasinda JWT_KEY eksik}
       Jwt__Issuer: ${JWT_ISSUER:-CarpoolApi}
       Jwt__Audience: ${JWT_AUDIENCE:-CarpoolClient}
     ports:

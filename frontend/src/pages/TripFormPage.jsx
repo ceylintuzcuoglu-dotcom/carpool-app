@@ -30,9 +30,13 @@ export default function TripFormPage() {
             try {
                 const response = await api.get(`/trips/${id}`);
                 const trip = response.data;
-                const localDateTime = trip.departureTime
-                    ? new Date(trip.departureTime).toISOString().slice(0, 16)
-                    : '';
+                let localDateTime = '';
+                if (trip.departureTime) {
+                    const d = new Date(trip.departureTime);
+                    localDateTime = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+                        .toISOString()
+                        .slice(0, 16);
+                }
 
                 setFormData({
                     origin: trip.origin || '',
