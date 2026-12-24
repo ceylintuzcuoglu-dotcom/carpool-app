@@ -31,6 +31,9 @@ public class ReservationsController : ControllerBase
         if (trip == null)
             return NotFound(new { message = "Yolculuk bulunamadı." });
 
+        if (trip.DepartureTime <= DateTime.UtcNow)
+            return BadRequest(new { message = "Bu yolculuğun kalkış zamanı geçmiş." });
+
         if (trip.DriverId == userId)
             return BadRequest(new { message = "Kendi açtığınız yolculuğa rezervasyon yapamazsınız." });
 

@@ -29,7 +29,7 @@ public class TripsController : ControllerBase
     {
         var query = _context.Trips
             .Include(t => t.Driver)
-            .AsQueryable();
+            .Where(t => t.DepartureTime > DateTime.UtcNow);
 
         if (!string.IsNullOrWhiteSpace(origin))
             query = query.Where(t => t.Origin.ToLower().Contains(origin.ToLower()));
