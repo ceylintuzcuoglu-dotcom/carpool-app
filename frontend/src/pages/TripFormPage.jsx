@@ -72,7 +72,7 @@ export default function TripFormPage() {
                 departureTime: new Date(formData.departureTime).toISOString(),
                 availableSeats: Number(formData.availableSeats),
                 pricePerSeat: Number(formData.pricePerSeat),
-                description: formData.description.trim() || null,
+                description: formData.description.trim(),
             };
 
             if (isEditMode) {
